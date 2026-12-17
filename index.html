@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta Open Stoping en 3D</title>
+<meta name="claude:search" content="Visor 3D interactivo de una maqueta de corte abierto a escala 1:50 del método de explotación subterránea Open Stoping convencional ascendente. Se gira, acerca y recorre el modelo, se encienden o apagan capas como cajas, veta, puntales y equipos, y se eligen vistas predefinidas. Fondo oscuro de roca con la veta en dorado.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#15120f);--ink:light-dark(#1b1713,#f1ebe2);--mute:light-dark(#5d544a,#b3a796);--card:light-dark(#ffffff,#1f1a16);--line:light-dark(#ddd3c5,#3a322b);--gold:#d9a52f;--rock:#3b332c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{padding:20px 16px 10px;max-width:1240px;margin:auto}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800}
+h1 b{color:var(--gold);font-weight:800}
+header p{margin:0;color:var(--mute);max-width:70ch}
+#stage{position:relative;height:min(72vh,720px);min-height:380px;background:radial-gradient(circle at 50% 35%,#3a312a,#0e0b09 75%);touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+#msg{position:absolute;inset:0;display:grid;place-items:center;color:#e9dfcf;font-weight:600}
+#views{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
+#views button,#hint{background:rgba(20,16,13,.78);color:#f3ead9;border:1px solid rgba(255,255,255,.18);border-radius:8px;font:600 14px Archivo,sans-serif;min-height:40px;padding:0 12px;cursor:pointer}
+#views button.on{background:var(--gold);color:#1b1408;border-color:var(--gold)}
+#hint{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;font-weight:400;font-size:13px;cursor:default}
+main{max-width:1240px;margin:auto;padding:18px 16px 40px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:20px;margin:0 0 10px}
+#layers{display:flex;flex-wrap:wrap;gap:8px}
+#layers label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer;font-size:15px}
+#layers input{width:18px;height:18px;accent-color:var(--gold)}
+#layers i{width:14px;height:14px;border-radius:3px;display:inline-block;border:1px solid rgba(0,0,0,.25)}
+ol{margin:0;padding-left:20px}ol li{margin:4px 0}
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px}
+.flow span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+.flow span:not(:last-child)::after{content:" →";color:var(--gold);font-weight:800}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:0}
+dt{color:var(--mute)}dd{margin:0;font-weight:600}
+footer{max-width:1240px;margin:auto;padding:0 16px 32px;color:var(--mute);font-size:14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Open Stoping convencional ascendente: <b>la maqueta en 3D</b></h1>
+  <p>Gira el modelo con un dedo o el ratón, acércate con dos dedos o la rueda y desplázate con clic derecho. Es el modelo de nuestra maqueta de corte abierto a escala 1:50: la caja techo se retiró hasta la veta para ver el tajeo por dentro.</p>
+</header>
+
+<div id="stage">
+  <div id="msg">Cargando modelo 3D…</div>
+  <div id="views"></div>
+  <div id="hint">1 mm de maqueta = 50 mm reales</div>
+</div>
+
+<main>
+  <section>
+    <h2>Capas del modelo</h2>
+    <div id="layers"></div>
+    <h2 style="margin-top:22px">Qué se ve en la maqueta</h2>
+    <ol>
+      <li><b>Galería inferior (NV 3900)</b>: transporte sobre rieles con locomotora a batería y carros U-35; entrada de aire fresco.</li>
+      <li><b>Galería superior (NV 3925)</b>: retorno de aire y acceso al nivel superior.</li>
+      <li><b>Chimeneas</b>: la de acceso, con escaleras y descansos, y la de ventilación.</li>
+      <li><b>Subnivel y echadero</b>: base del tajeo; el winche arrastra el mineral hasta el echadero, que lo pasa a la tolva.</li>
+      <li><b>Tajeo abierto</b>: cortes horizontales ascendentes; en el ala oeste se perfora desde la plataforma, en el ala este se limpia el mineral roto.</li>
+      <li><b>Puentes y pilares de mineral</b>: dejan el tajeo autosoportado; los puntales son de seguridad y sostienen la plataforma.</li>
+    </ol>
+    <h2 style="margin-top:22px">Recorrido del mineral</h2>
+    <div class="flow"><span>Tajeo</span><span>Rastrillaje con winche</span><span>Echadero</span><span>Tolva</span><span>Carros U-35</span><span>Locomotora</span><span>Echadero principal</span></div>
+  </section>
+  <section>
+    <h2>Ficha de la maqueta</h2>
+    <dl>
+      <dt>Método</dt><dd>Open Stoping convencional ascendente</dd>
+      <dt>Unidad minera</dt><dd>U.M. Llulla Qori</dd>
+      <dt>Veta</dt><dd>Marina Gold (Au)</dd>
+      <dt>Buzamiento</dt><dd>80°</dd>
+      <dt>Potencia</dt><dd>0,80 m (16 mm en la maqueta)</dd>
+      <dt>Niveles</dt><dd>NV 3900 – NV 3925</dd>
+      <dt>Escala</dt><dd>1:50</dd>
+      <dt>Maqueta</dt><dd>800 × 600 × 300 mm</dd>
+      <dt>Tajeo</dt><dd>20,50 × 14,60 m</dd>
+      <dt>Puentes / pilares</dt><dd>3,0 m / 2,0 m</dd>
+      <dt>Puntales</dt><dd>59 puntales de seguridad</dd>
+    </dl>
+    <h2 style="margin-top:22px">Elaborado por</h2>
+    <p style="margin:0">Kennedy Jhean Carlos Zarate Quispe · Brandon Gabriel Quispe Tapia · Juan Diego Enriquez Ticona · Luis Ronaldo Mescco Huaynapata · Cristian Iván Huanca Constancia · Cristian René Valdez Gutiérrez</p>
+    <p style="margin:10px 0 0;color:var(--mute)">Curso de Métodos de Explotación Subterránea · Docente: Sucari León Aníbal · Facultad de Ingeniería de Minas, Universidad Nacional del Altiplano, Puno · diciembre de 2026</p>
+  </section>
+</main>
+<footer>Yacimiento, cotas y datos geomecánicos hipotéticos, con fines académicos. El modelo 3D es el diseño CAD de la maqueta; la maqueta física se pintó y texturizó a mano.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const G=[
+ {k:'hw',t:'Caja techo',n:['HW'],on:true},
+ {k:'fw',t:'Caja piso',n:['FW'],on:true},
+ {k:'veta',t:'Veta',n:['VETA'],on:true},
+ {k:'acr',t:'Acrílico (caja techo)',n:['SOS-ACRILICO'],on:false},
+ {k:'sos',t:'Puntales y sostenimiento',n:['SOS-PUNTAL','SOS-PLATAFORMA','SOS-CUADRO'],on:true},
+ {k:'eq',t:'Equipos',n:['EQ-CARRO','EQ-TRANSPORTE','EQ-CARRO-RUEDAS_LOC','EQ-TOLVA','EQ-LIMPIEZA','EQ-CABLE','EQ-PERFORACION','VEN-EQUIPO','EQ-COMPRESORA','MIN-ROTO','LAB-TAPON_PUERTA'],on:true},
+ {k:'via',t:'Vía férrea',n:['VIA-RIELES','VIA-DURMIENTES'],on:true},
+ {k:'base',t:'Base',n:['BASE'],on:true}];
+const stage=document.getElementById('stage'),msg=document.getElementById('msg');
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(35,1,1,20000);
+const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});
+ren.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.prepend(ren.domElement);
+scene.add(new THREE.HemisphereLight(0xfff4e0,0x2a2018,0.75));
+const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(-600,900,-900);scene.add(sun);
+const fill=new THREE.DirectionalLight(0xffe2b0,0.35);fill.position.set(900,300,600);scene.add(fill);
+const ctl=new THREE.OrbitControls(cam,ren.domElement);
+ctl.enableDamping=true;ctl.dampingFactor=0.08;ctl.minDistance=120;ctl.maxDistance=3200;
+const C=new THREE.Vector3(400,280,120);ctl.target.copy(C);
+const meshes={};
+const V={
+ 'Frontal':[400,300,-1250],
+ 'Isométrico':[-450,800,-900],
+ 'Desde el SE':[1250,750,-850],
+ 'Planta':[400,1700,-60],
+ 'Lateral':[-1150,330,120],
+ 'Posterior':[400,500,1500]};
+const vb=document.getElementById('views');
+vb.innerHTML=Object.keys(V).map(k=>`<button type="button" data-v="${k}">${k}</button>`).join('')+'<button type="button" id="rot">Girar</button>';
+let anim=null,auto=false;
+function go(k){
+  const p=V[k],from=cam.position.clone(),to=new THREE.Vector3(p[0],p[1],p[2]),t0=performance.now(),tf=ctl.target.clone();
+  vb.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===k));
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){cam.position.copy(to);ctl.target.copy(C);return}
+  anim=t=>{const u=Math.min(1,(t-t0)/700),e=u<.5?2*u*u:1-((-2*u+2)**2)/2;cam.position.lerpVectors(from,to,e);ctl.target.lerpVectors(tf,C,e);if(u>=1)anim=null};
+}
+vb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='rot'){auto=!auto;ctl.autoRotate=auto;ctl.autoRotateSpeed=1.2;b.classList.toggle('on',auto);return}
+  go(b.dataset.v)});
+const ly=document.getElementById('layers');
+function fit(){const w=stage.clientWidth,h=stage.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;
+  cam.fov=w<600?50:35;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(fit);ro.observe(stage);
+fetch('modelo.json').then(r=>r.json()).then(data=>{
+  for(const o of data){
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(o.v,3));g.setIndex(o.f);
+    const ng=g.toNonIndexed();ng.computeVertexNormals();
+    const tr=o.o<1;
+    const m=new THREE.Mesh(ng,new THREE.MeshLambertMaterial({color:o.c,transparent:tr,opacity:o.o,side:THREE.DoubleSide,depthWrite:!tr}));
+    if(o.n==='VETA')m.material.emissive=new THREE.Color(0x2a1c00);
+    meshes[o.n]=m;scene.add(m);
+    const e=new THREE.LineSegments(new THREE.EdgesGeometry(ng,35),new THREE.LineBasicMaterial({color:0x000000,transparent:true,opacity:.22}));
+    m.add(e);
+  }
+  ly.innerHTML=G.map(g=>{const c=meshes[g.n[0]]?'#'+meshes[g.n[0]].material.color.getHexString():'#888';
+    return `<label><input type="checkbox" id="ly-${g.k}" ${g.on?'checked':''}><i style="background:${c}"></i>${g.t}</label>`}).join('');
+  const apply=()=>G.forEach(g=>{const on=document.getElementById('ly-'+g.k).checked;g.n.forEach(n=>{if(meshes[n])meshes[n].visible=on})});
+  ly.addEventListener('change',apply);apply();
+  msg.remove();fit();
+  const p=V['Isométrico'];cam.position.set(p[0],p[1],p[2]);go('Frontal');
+}).catch(()=>{msg.textContent='No se pudo cargar el modelo. Recarga la página.'});
+function loop(t){requestAnimationFrame(loop);if(anim)anim(t);ctl.update();ren.render(scene,cam)}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
